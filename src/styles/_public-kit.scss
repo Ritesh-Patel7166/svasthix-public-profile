@@ -1,0 +1,410 @@
+// ═══════════════════════════════════════════════════════════════════════════
+// Public patient site — template tokens and shared UI primitives.
+//
+// templateKey owns surfaces, shape language and typography: that is `tokens`
+// below. themeColor owns only the accent: the --pt-accent* properties, which
+// public-theme.ts computes and sets inline. The values here are the fallback
+// for the template's default accent, so a page is correct before any script runs.
+//
+// Consumed by the doctor page, the booking dialog and the cancel page. The
+// dialog declares no tokens of its own — it inherits them from whichever page
+// hosts it, which is what lets one booking component serve every template.
+//
+// Type floor, decided deliberately (plan §7 left it open): body copy and every
+// form input are ≥16px. Micro-copy inside the booking dialog — uppercase field
+// labels, status captions, summary chips — sits at 13–15px, and nothing goes
+// below 13px. Holding those at 16px costs the zero-scroll rule on a 390×844
+// phone, and that rule is the one patients actually complained about.
+// ═══════════════════════════════════════════════════════════════════════════
+
+@mixin tokens {
+  // accent — overridden inline from the doctor's themeColor
+  --pt-accent: #0E6E6E;
+  --pt-accent-d: #0C5C5C;
+  --pt-on-accent: #FFFFFF;
+  --pt-accent-ink: #0E6E6E;
+  --pt-accent-soft: #E7F1F1;
+  --pt-accent-ring: rgba(14, 110, 110, .18);
+
+  // calm-clinical surfaces
+  --pt-ink: #0C2A35;
+  --pt-ink-2: #3E5C68;        // muted body, 4.9:1 on white
+  --pt-ink-3: #56717C;        // meta, 4.6:1 on the tint band
+  --pt-tint: #F2F8FA;
+  --pt-tint-2: #E7F2F6;
+  --pt-tint-3: #DCEBF1;
+  --pt-line: #D6E6EC;
+  --pt-line-2: #C3DCE5;
+  --pt-paper: #FFFFFF;        // cards and inputs
+  --pt-page: #FFFFFF;         // the page behind them
+  --pt-deep: #083A4C;
+  --pt-deep-2: #0B5468;
+  --pt-on-deep: #FFFFFF;
+  --pt-on-deep-2: #CFE8F0;
+  --pt-on-deep-3: #BFE3EE;
+  --pt-mute: #6F8A95;         // disabled text; always paired with a text label
+
+  --pt-amber: #8A5A00;
+  --pt-amber-bg: #FFF4DF;
+  --pt-red: #B42318;
+  --pt-red-bg: #FEF3F2;
+  --pt-red-line: #F7CFCA;
+  --pt-green: #15704A;
+  --pt-green-bg: #E8F6EF;
+
+  // shape
+  --pt-r-sm: 10px;
+  --pt-r: 14px;
+  --pt-r-lg: 20px;
+  --pt-r-xl: 28px;
+  --pt-r-2xl: 36px;
+  --pt-pill: 999px;
+  --pt-btn-radius: 999px;     // a template can square its buttons off
+  --pt-sh-1: 0 1px 2px color-mix(in srgb, var(--pt-deep) 6%, transparent), 0 1px 3px color-mix(in srgb, var(--pt-deep) 5%, transparent);
+  --pt-sh-2: 0 4px 10px color-mix(in srgb, var(--pt-deep) 6%, transparent), 0 10px 26px color-mix(in srgb, var(--pt-deep) 7%, transparent);
+  --pt-sh-3: 0 10px 24px color-mix(in srgb, var(--pt-deep) 10%, transparent), 0 30px 60px color-mix(in srgb, var(--pt-deep) 12%, transparent);
+
+  // type
+  --pt-font: var(--font-plus-jakarta-sans), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --pt-font-display: var(--font-plus-jakarta-sans), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --pt-display-weight: 800;
+  --pt-eyebrow: var(--pt-accent-ink);   // small-caps section labels
+
+  --pt-wrap: 1180px;
+}
+
+// ── Template B — "Warm Natural" ─────────────────────────────────────────────
+// Cream and sand surfaces, a serif display face, terracotta as the template's
+// own second colour. Included on top of `tokens`, so anything not listed here
+// (status colours, wrap width) is shared. The accent defaults to green in
+// public-theme.ts; a doctor's own themeColor still overrides it.
+@mixin tokens-warm-natural {
+  --pt-accent: #2C6A4A;
+  --pt-accent-d: #255940;
+  --pt-accent-ink: #2C6A4A;
+  --pt-accent-soft: #EAF0ED;
+  --pt-accent-ring: rgba(44, 106, 74, .18);
+
+  --pt-ink: #241E18;
+  --pt-ink-2: #564B40;
+  --pt-ink-3: #6E6155;        // 5.4:1 on cream
+  --pt-tint: #FBF3E8;
+  --pt-tint-2: #F6EBDB;
+  --pt-tint-3: #EFDEC7;
+  --pt-line: #E7D7C0;
+  --pt-line-2: #DCC8AC;
+  --pt-page: #FDF9F3;
+  --pt-deep: #1B3E30;
+  --pt-deep-2: #2C6149;
+  --pt-on-deep-2: #E3EDE7;
+  --pt-on-deep-3: #D2E3D9;
+  --pt-mute: #8B7C6C;
+  --pt-eyebrow: #9C4A2B;      // terracotta ink, 5.6:1 on cream
+  --pt-second: #C06545;       // terracotta, decoration only
+
+  --pt-r-sm: 10px;
+  --pt-r: 16px;
+  --pt-r-lg: 24px;
+  --pt-r-xl: 34px;
+  --pt-r-2xl: 44px;
+  --pt-sh-1: 0 1px 2px color-mix(in srgb, var(--pt-deep) 6%, transparent), 0 2px 8px color-mix(in srgb, var(--pt-deep) 5%, transparent);
+  --pt-sh-2: 0 2px 6px color-mix(in srgb, var(--pt-deep) 6%, transparent), 0 10px 26px color-mix(in srgb, var(--pt-deep) 8%, transparent);
+  --pt-sh-3: 0 8px 20px color-mix(in srgb, var(--pt-deep) 10%, transparent), 0 28px 60px color-mix(in srgb, var(--pt-deep) 14%, transparent);
+
+  --pt-font: var(--font-inter), 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --pt-font-display: var(--font-lora), 'Lora', Georgia, 'Times New Roman', serif;
+  --pt-display-weight: 600;
+}
+
+// ── Template C — "Refined Premium" ──────────────────────────────────────────
+// Formal: deep teal bands, gold hairlines, a book serif, near-square corners.
+@mixin tokens-refined-premium {
+  --pt-accent: #0E6E6E;
+  --pt-accent-d: #0B5A5A;
+  --pt-accent-ink: #0E6E6E;
+  --pt-accent-soft: #E7F1F1;
+  --pt-accent-ring: rgba(14, 110, 110, .18);
+
+  --pt-ink: #13211F;
+  --pt-ink-2: #41544F;
+  --pt-ink-3: #5D706B;
+  --pt-tint: #EEF5F3;
+  --pt-tint-2: #E4EFEB;
+  --pt-tint-3: #D7E6E1;
+  --pt-line: #D7E3DF;
+  --pt-line-2: #C9D8D3;
+  --pt-page: #FFFFFF;
+  --pt-deep: #073C3C;
+  --pt-deep-2: #0A4F4C;
+  --pt-on-deep-2: #D3E4DF;
+  --pt-on-deep-3: #DCC08C;    // gold on deep teal, 6.9:1
+  --pt-mute: #8A9B97;
+  --pt-eyebrow: #86611F;      // gold ink, 5.6:1 on white
+  --pt-second: #B98A3F;       // gold hairlines, decoration only
+  --pt-ivory: #FAF5EA;
+
+  --pt-r-sm: 4px;
+  --pt-r: 6px;
+  --pt-r-lg: 10px;
+  --pt-r-xl: 12px;
+  --pt-r-2xl: 14px;
+  --pt-btn-radius: 4px;
+  --pt-sh-1: 0 1px 2px color-mix(in srgb, var(--pt-deep) 6%, transparent);
+  --pt-sh-2: 0 1px 2px color-mix(in srgb, var(--pt-deep) 6%, transparent), 0 8px 24px color-mix(in srgb, var(--pt-deep) 7%, transparent);
+  --pt-sh-3: 0 4px 12px color-mix(in srgb, var(--pt-deep) 8%, transparent), 0 24px 60px color-mix(in srgb, var(--pt-deep) 14%, transparent);
+
+  --pt-font: var(--font-inter), 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --pt-font-display: var(--font-source-serif-4), 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --pt-display-weight: 600;
+}
+
+// ── Template D — "Bento Card Canvas" ────────────────────────────────────────
+// No bands: every section is a floating card on a soft lavender canvas.
+@mixin tokens-bento-canvas {
+  --pt-accent: #2E4A8A;
+  --pt-accent-d: #263E74;
+  --pt-accent-ink: #2E4A8A;
+  --pt-accent-soft: #EAEDF3;
+  --pt-accent-ring: rgba(46, 74, 138, .18);
+
+  --pt-ink: #1B1A2E;
+  --pt-ink-2: #4A4863;
+  --pt-ink-3: #5F5D7A;
+  --pt-tint: #F4F4FC;
+  --pt-tint-2: #EDECFA;
+  --pt-tint-3: #E1DFF6;
+  --pt-line: #E4E4F0;
+  --pt-line-2: #D2D1E6;
+  --pt-page: #ECEEF9;         // the canvas
+  --pt-deep: #2B2563;
+  --pt-deep-2: #3D3689;
+  --pt-on-deep-2: #E1DFF6;
+  --pt-on-deep-3: #C9C5F2;
+  --pt-mute: #8F8DA8;
+  --pt-second: #FFB454;       // apricot, decoration only
+
+  --pt-r-sm: 12px;
+  --pt-r: 18px;
+  --pt-r-lg: 22px;
+  --pt-r-xl: 28px;
+  --pt-r-2xl: 34px;
+  --pt-btn-radius: 16px;
+  --pt-sh-1: 0 1px 2px color-mix(in srgb, var(--pt-deep) 5%, transparent), 0 2px 6px color-mix(in srgb, var(--pt-deep) 4.5%, transparent);
+  --pt-sh-2: 0 2px 6px color-mix(in srgb, var(--pt-deep) 5%, transparent), 0 12px 28px color-mix(in srgb, var(--pt-deep) 7.5%, transparent);
+  --pt-sh-3: 0 10px 24px color-mix(in srgb, var(--pt-deep) 10%, transparent), 0 34px 64px color-mix(in srgb, var(--pt-deep) 13%, transparent);
+
+  --pt-font: var(--font-dm-sans), 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --pt-font-display: var(--font-outfit), 'Outfit', system-ui, sans-serif;
+  --pt-display-weight: 700;
+}
+
+// ── Template E — "Split Rail" ───────────────────────────────────────────────
+// Burgundy and sand, a slab serif, square corners; on wide screens the
+// doctor's identity sits in a fixed rail and the page scrolls beside it.
+@mixin tokens-split-rail {
+  --pt-accent: #7A2E3E;
+  --pt-accent-d: #652633;
+  --pt-accent-ink: #7A2E3E;
+  --pt-accent-soft: #F2EAEC;
+  --pt-accent-ring: rgba(122, 46, 62, .18);
+
+  --pt-ink: #241A1D;
+  --pt-ink-2: #54434A;
+  --pt-ink-3: #6E5B61;
+  --pt-tint: #F7EDE2;
+  --pt-tint-2: #EFE1D2;
+  --pt-tint-3: #E6D4C2;
+  --pt-line: #E0D2C6;
+  --pt-line-2: #CBB7A8;
+  --pt-page: #FBF8F5;
+  --pt-deep: #5E2230;
+  --pt-deep-2: #7A2E3E;
+  --pt-on-deep-2: #F3E6DC;
+  --pt-on-deep-3: #E0C4B9;
+  --pt-mute: #9B8790;
+  --pt-eyebrow: #6B2838;
+  --pt-second: #7A2E3E;
+  --pt-sand: #EFE1D2;
+
+  --pt-r-sm: 3px;
+  --pt-r: 4px;
+  --pt-r-lg: 8px;
+  --pt-r-xl: 12px;
+  --pt-r-2xl: 12px;
+  --pt-btn-radius: 3px;
+  --pt-sh-1: 0 1px 2px color-mix(in srgb, var(--pt-deep) 6%, transparent);
+  --pt-sh-2: 0 1px 2px color-mix(in srgb, var(--pt-deep) 6%, transparent), 0 10px 26px color-mix(in srgb, var(--pt-deep) 7%, transparent);
+  --pt-sh-3: 0 6px 16px color-mix(in srgb, var(--pt-deep) 8%, transparent), 0 26px 72px color-mix(in srgb, var(--pt-deep) 18%, transparent);
+
+  --pt-font: var(--font-archivo), 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --pt-font-display: var(--font-bitter), 'Bitter', Georgia, 'Times New Roman', serif;
+  --pt-display-weight: 600;
+}
+
+// Every template's tokens, keyed off the data-template attribute that
+// applyPublicTheme() sets on each page host. Include at the stylesheet root.
+@mixin template-tokens {
+  &[data-template='warm-natural'] { @include tokens-warm-natural; }
+  &[data-template='refined-premium'] { @include tokens-refined-premium; }
+  &[data-template='bento-canvas'] { @include tokens-bento-canvas; }
+  &[data-template='split-rail'] { @include tokens-split-rail; }
+}
+
+// Element resets and the primitives every public surface shares. Included at
+// the stylesheet root of each component, so Angular scopes it per component.
+@mixin ui {
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  h1, h2, h3, h4 {
+    margin: 0;
+    font-family: var(--pt-font-display);
+    font-weight: var(--pt-display-weight);
+    line-height: 1.18;
+    letter-spacing: -.02em;
+    color: var(--pt-ink);
+  }
+  p, figure, blockquote, dl, dd, address { margin: 0; }
+  ul, ol { margin: 0; padding: 0; list-style: none; }
+  address { font-style: normal; }
+  a { color: var(--pt-accent-ink); text-decoration: none; }
+  small { font-size: inherit; }
+  img { max-width: 100%; display: block; }
+  button { font: inherit; color: inherit; }
+  // 16px floor on controls: anything smaller makes iOS Safari zoom the page on focus.
+  input, textarea, select { font: inherit; font-size: 17px; color: var(--pt-ink); background: var(--pt-paper); }
+  svg { flex: none; }
+
+  :focus-visible { outline: 3px solid var(--pt-accent); outline-offset: 2px; border-radius: 6px; }
+
+  // social links in every footer: icon then label
+  .pt-social { display: inline-flex; align-items: center; gap: 9px; }
+  .pt-social .i { width: 18px; height: 18px; }
+
+  .pt-sr {
+    position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  .i {
+    width: 24px; height: 24px; stroke: currentColor; fill: none;
+    stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .i-sm { width: 19px; height: 19px; }
+  .i-lg { width: 30px; height: 30px; }
+
+  // ── buttons ──────────────────────────────────────────────────────────────
+  .pt-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 52px; padding: 13px 24px; border-radius: var(--pt-btn-radius);
+    border: 1.5px solid transparent; font-family: var(--pt-font); font-size: 17px; font-weight: 700;
+    line-height: 1.2; cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: background-color .18s, box-shadow .18s, border-color .18s, transform .18s;
+  }
+  .pt-btn:active:not(:disabled) { transform: translateY(1px); }
+  .pt-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .pt-btn--pri { background: var(--pt-accent); color: var(--pt-on-accent); box-shadow: 0 6px 16px var(--pt-accent-ring); }
+  .pt-btn--pri:hover:not(:disabled) { background: var(--pt-accent-d); }
+  .pt-btn--ghost { background: var(--pt-paper); color: var(--pt-accent-ink); border-color: var(--pt-line-2); box-shadow: var(--pt-sh-1); }
+  .pt-btn--ghost:hover { background: var(--pt-tint); border-color: var(--pt-accent); }
+  .pt-btn--danger { background: var(--pt-red); color: #fff; }
+  .pt-btn--danger:hover:not(:disabled) { background: #96190F; }
+  .pt-btn--block { width: 100%; }
+
+  .pt-lnk {
+    display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 8px;
+    background: none; border: 0; border-radius: 8px; cursor: pointer; text-decoration: none;
+    color: var(--pt-accent-ink); font-family: var(--pt-font); font-weight: 700; font-size: 16px;
+  }
+  .pt-lnk:hover:not(:disabled) { background: var(--pt-tint-2); }
+  .pt-lnk:disabled { color: var(--pt-ink-3); cursor: default; font-weight: 600; }
+
+  // ── form fields ──────────────────────────────────────────────────────────
+  .pt-lbl {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 8px; font-size: 14px; font-weight: 800; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--pt-ink-3);
+  }
+  .pt-lbl .pt-hint { text-transform: none; letter-spacing: 0; font-size: 14.5px; font-weight: 600; }
+  .pt-req { color: var(--pt-red); font-weight: 800; }
+
+  .pt-fld {
+    width: 100%; min-height: 54px; padding: 14px 15px; border: 1.5px solid var(--pt-line-2);
+    border-radius: var(--pt-r); outline: 0; transition: border-color .15s, box-shadow .15s;
+  }
+  .pt-fld:focus { border-color: var(--pt-accent); box-shadow: 0 0 0 3px var(--pt-accent-ring); }
+  .pt-fld--otp {
+    font-size: 24px; font-weight: 800; letter-spacing: .42em; text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  textarea.pt-fld { min-height: 66px; resize: vertical; line-height: 1.5; }
+
+  .pt-tel {
+    flex: 1; display: flex; align-items: center; min-height: 54px; overflow: hidden;
+    border: 1.5px solid var(--pt-line-2); border-radius: var(--pt-r); background: var(--pt-paper);
+  }
+  .pt-tel:focus-within { border-color: var(--pt-accent); box-shadow: 0 0 0 3px var(--pt-accent-ring); }
+  .pt-tel > span {
+    align-self: stretch; display: flex; align-items: center; padding: 0 11px 0 14px;
+    border-right: 1px solid var(--pt-line); background: var(--pt-tint);
+    font-weight: 800; font-size: 17px; color: var(--pt-ink-2);
+  }
+  .pt-tel input {
+    flex: 1; min-width: 0; border: 0; outline: 0; padding: 14px; font-size: 18px; font-weight: 700;
+    letter-spacing: .06em; font-variant-numeric: tabular-nums;
+  }
+
+  // ── messages ─────────────────────────────────────────────────────────────
+  .pt-err {
+    display: flex; align-items: flex-start; gap: 9px; margin-top: 10px; padding: 10px 13px;
+    border: 1px solid var(--pt-red-line); border-radius: 12px; background: var(--pt-red-bg);
+    color: var(--pt-red); font-size: 15.5px; font-weight: 700; line-height: 1.4;
+  }
+  .pt-err .i { margin-top: 1px; }
+  .pt-note {
+    display: flex; align-items: flex-start; gap: 10px; margin-top: 12px;
+    color: var(--pt-ink-3); font-size: 15.5px; line-height: 1.45;
+  }
+  .pt-note .i { color: var(--pt-accent-ink); margin-top: 1px; }
+
+  // ── full-screen loading / not-found ──────────────────────────────────────
+  // Fills the viewport so a slow connection shows a deliberate screen, not a
+  // spinner stranded at the top of a blank page.
+  .pt-load {
+    min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; justify-items: center;
+    gap: 18px; padding: 24px; text-align: center; font-family: var(--pt-font);
+    background: linear-gradient(170deg, var(--pt-tint-2) 0%, var(--pt-tint) 48%, var(--pt-paper) 100%);
+    animation: pt-fade .3s ease-out;
+  }
+  .pt-load-mark {
+    position: relative; width: 76px; height: 76px; display: grid; place-items: center; border-radius: 24px;
+    background: var(--pt-accent); color: var(--pt-on-accent); box-shadow: 0 12px 28px var(--pt-accent-ring);
+    animation: pt-breathe 1.8s ease-in-out infinite;
+  }
+  .pt-load-mark::before, .pt-load-mark::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--pt-accent);
+    opacity: 0; animation: pt-ripple 1.8s ease-out infinite;
+  }
+  .pt-load-mark::after { animation-delay: .9s; }
+  .pt-load-mark .i { width: 36px; height: 36px; stroke-width: 2; }
+  // a neutral pulse line that draws itself, left to right, on a loop
+  .pt-load-pulse { width: min(230px, 64vw); height: 38px; margin-top: 6px; fill: none; stroke: var(--pt-accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .pt-load-pulse path { stroke-dasharray: 300; stroke-dashoffset: 300; animation: pt-draw 1.8s ease-in-out infinite; }
+  .pt-load p { font-size: 15px; font-weight: 700; letter-spacing: .01em; color: var(--pt-ink-2); }
+
+  .pt-404-code { font-size: 64px; font-weight: 800; line-height: 1; letter-spacing: -.04em; color: var(--pt-accent); }
+  .pt-load h1 { font-size: 24px; }
+  .pt-load .pt-404-msg { max-width: 34ch; font-size: 15.5px; font-weight: 500; line-height: 1.5; color: var(--pt-ink-2); }
+
+  @keyframes pt-fade { from { opacity: 0; } }
+  @keyframes pt-breathe { 50% { transform: scale(1.06); } }
+  @keyframes pt-ripple { 0% { opacity: .5; transform: scale(1); } 100% { opacity: 0; transform: scale(1.7); } }
+  @keyframes pt-draw { 0% { stroke-dashoffset: 300; } 55% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -300; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important; scroll-behavior: auto !important;
+    }
+  }
+}

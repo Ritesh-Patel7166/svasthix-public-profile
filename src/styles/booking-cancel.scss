@@ -1,0 +1,93 @@
+@use './public-kit' as kit;
+
+.cx-root {
+  @include kit.tokens;
+  @include kit.template-tokens;
+  @include kit.ui;
+
+    display: block;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: linear-gradient(170deg, var(--pt-tint-2) 0%, var(--pt-tint) 48%, var(--pt-paper) 100%);
+  color: var(--pt-ink);
+  font-family: var(--pt-font);
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+
+// Patient appointment cancellation. Single column, one card, no navigation —
+// somebody reaching this page has one job and is usually on a phone.
+//
+// One layout for every template: only --pt-* tokens from ../_public-kit.scss,
+// so it inherits the clinic's surfaces, type, radii and accent.
+
+
+
+.cx { display: grid; justify-items: center; padding: clamp(16px, 5vw, 56px) 16px 40px; }
+.cx-card {
+  width: 100%; max-width: 520px; overflow: hidden;
+  border: 1px solid var(--pt-line); border-radius: var(--pt-r-xl); background: var(--pt-paper); box-shadow: var(--pt-sh-3);
+}
+
+.cx-hd { padding: 18px 22px 0; background: var(--pt-tint); border-bottom: 1px solid var(--pt-line); }
+.cx-step { font-size: 13.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--pt-accent-ink); }
+.cx-hd h1 { margin-top: 2px; font-size: 24px; outline: 0; }
+.cx-bars { display: flex; gap: 5px; margin-top: 14px; padding-bottom: 12px; }
+.cx-bars i { flex: 1; height: 4px; border-radius: 3px; background: var(--pt-tint-3); }
+.cx-bars i.on { background: var(--pt-accent); }
+
+.cx-bd { display: grid; gap: 16px; padding: 20px 22px 22px; }
+.cx-bd > * { min-width: 0; }
+.cx-lead { font-size: 17px; color: var(--pt-ink-2); }
+.cx-grp .pt-lbl { margin-bottom: 8px; }
+.cx-ref { font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.cx-back { justify-self: center; }
+
+.cx-chips {
+  display: flex; flex-wrap: wrap; gap: 7px;
+  span {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
+    border: 1px solid var(--pt-line-2); border-radius: var(--pt-pill); background: var(--pt-tint);
+    font-size: 14.5px; font-weight: 700; overflow-wrap: anywhere;
+  }
+  .i { width: 15px; height: 15px; color: var(--pt-accent-ink); }
+}
+
+.cx-otp { padding: 14px 15px; border: 1px solid var(--pt-line); border-radius: var(--pt-r-lg); background: var(--pt-tint); }
+.cx-otp-sent {
+  display: flex; align-items: center; gap: 9px; margin-bottom: 11px; font-size: 15.5px; font-weight: 600; color: var(--pt-ink-2);
+  .i { color: var(--pt-green); }
+  b { color: var(--pt-ink); }
+}
+.cx-otp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+.cx-spacer { flex: 1; }
+.cx-dev { padding: 0 12px; border: 1px dashed var(--pt-amber); background: var(--pt-amber-bg); color: var(--pt-amber); }
+
+.cx-reasons {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  button {
+    min-height: 44px; padding: 0 14px; border: 1.5px solid var(--pt-line-2); border-radius: var(--pt-pill);
+    background: var(--pt-paper); cursor: pointer; font-size: 16px; font-weight: 600; color: var(--pt-ink-2);
+  }
+  button:hover { border-color: var(--pt-accent); }
+  button[aria-pressed="true"] { border-color: var(--pt-accent); background: var(--pt-accent-soft); color: var(--pt-accent-ink); font-weight: 700; box-shadow: inset 0 0 0 1px var(--pt-accent); }
+}
+
+.cx-done { justify-items: center; text-align: center; }
+.cx-done-mark { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: var(--pt-green-bg); color: var(--pt-green); }
+.cx-recap {
+  width: 100%; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; text-align: left;
+  border: 1px solid var(--pt-line); border-radius: var(--pt-r-lg);
+  > div { min-width: 0; padding: 9px 13px; border-bottom: 1px solid var(--pt-line); }
+  > div:nth-child(odd) { border-right: 1px solid var(--pt-line); }
+  > .cx-full { grid-column: span 2; border-right: 0; border-bottom: 0; }
+  dt { font-size: 13px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--pt-ink-3); }
+  dd { margin-top: 1px; font-size: 16.5px; font-weight: 700; overflow-wrap: anywhere; }
+  dd small { display: block; font-size: 15px; font-weight: 600; color: var(--pt-ink-2); }
+}
+
+.cx-help {
+  padding: 4px 22px 16px; text-align: center; font-size: 15.5px; color: var(--pt-ink-2);
+  a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; }
+}
+}

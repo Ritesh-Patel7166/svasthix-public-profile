@@ -1,0 +1,618 @@
+@use './public-kit' as kit;
+
+.pg-root {
+  @include kit.tokens;
+  @include kit.template-tokens;
+  @include kit.ui;
+
+    display: block;
+  // clip, not hidden: `hidden` would turn the host into a scroll container and
+  // break the sticky header. The decorative blobs overhang every band.
+  overflow-x: clip;
+  background: var(--pt-page);
+  color: var(--pt-ink);
+  font-family: var(--pt-font);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+
+// The doctor's public page. This file is the layout every template shares and
+// the look of Template A — "Calm Clinical": full-width bands, wave dividers,
+// soft tints. Another template is a token set plus a style layer scoped to
+// :host([data-template=…]) — see _template-warm-natural.scss. The markup, the
+// sections and the booking window are the same for all of them.
+//
+// Tokens come from ../_public-kit.scss; the accent properties are overridden
+// inline from the doctor's themeColor. Classes are prefixed pg- / pt- because
+// the app's global CoreUI/Bootstrap sheet claims the short names (.btn, .nav…).
+
+
+
+h1 { font-size: clamp(32px, 4.6vw, 52px); }
+h2 { font-size: clamp(26px, 3.2vw, 38px); }
+h3 { font-size: clamp(19px, 1.5vw, 22px); letter-spacing: -.01em; }
+
+.pg-wrap { position: relative; z-index: 2; max-width: var(--pt-wrap); margin: 0 auto; padding: 0 20px; }
+
+// ── section scaffolding + neutral ornament (arcs and blobs only) ─────────
+section, .pg-ftr { position: relative; overflow: clip; }
+// Clears the sticky header when a nav link scrolls a section into view.
+section[id], #top { scroll-margin-top: 126px; }
+.pg-sec { padding: clamp(56px, 7vw, 96px) 0; }
+.pg-sec--tint { background: var(--pt-tint); }
+.pg-sec--tint2 { background: linear-gradient(180deg, var(--pt-tint-2), var(--pt-tint)); }
+.pg-blob { position: absolute; z-index: 0; border-radius: 50%; pointer-events: none; }
+.pg-blob--a { width: 620px; height: 620px; background: radial-gradient(circle at 32% 32%, var(--pt-accent-ring), transparent 68%); opacity: .7; }
+.pg-blob--b { width: 540px; height: 540px; background: radial-gradient(circle at 40% 40%, var(--pt-accent-ring), transparent 68%); opacity: .8; }
+.pg-blob--c { width: 420px; height: 420px; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--pt-accent) 14%, transparent), transparent 70%); }
+.pg-arc { position: absolute; z-index: 0; pointer-events: none; color: var(--pt-accent); opacity: .11; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.pg-wave { position: relative; z-index: 1; display: block; width: 100%; height: clamp(34px, 5vw, 70px); margin-bottom: -1px; fill: var(--pt-deep); }
+.pg-wave--out { margin-top: 18px; fill: var(--pt-paper); }
+
+.pg-eyebrow {
+  display: inline-flex; align-items: center; gap: 9px; margin-bottom: 14px;
+  font-size: 14px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; color: var(--pt-eyebrow);
+}
+.pg-eyebrow::before { content: ""; width: 26px; height: 2px; border-radius: 2px; background: currentColor; flex: none; }
+.pg-sec-head { max-width: 720px; margin-bottom: clamp(30px, 3.6vw, 46px); }
+.pg-sec-head > p { margin-top: 14px; font-size: 18px; color: var(--pt-ink-2); }
+.pg-sec-head--c { margin-inline: auto; text-align: center; }
+.pg-sec-head--c .pg-eyebrow::before { display: none; }
+
+.pg-disc {
+  width: 48px; height: 48px; flex: none; display: grid; place-items: center;
+  border-radius: 15px; background: var(--pt-tint-2); color: var(--pt-accent-ink);
+}
+
+// ═════════════ HEADER ═════════════
+// Reported defect: the prototype's nav cramped the brand at mid widths and then
+// vanished below 1140px, leaving phones with no section navigation at all.
+// Here the nav is always present — inline when there is room for it, a
+// scrolling second row when there is not — and the brand owns the slack.
+.pg-hdr {
+  position: sticky; top: 0; z-index: 60; background: rgba(255, 255, 255, .94);
+  backdrop-filter: saturate(1.5) blur(12px); border-bottom: 1px solid var(--pt-line); transition: box-shadow .2s;
+}
+.pg-hdr.is-stuck { box-shadow: 0 4px 18px color-mix(in srgb, var(--pt-deep) 8%, transparent); }
+.pg-hdr-in {
+  max-width: var(--pt-wrap); margin: 0 auto; padding: 0 20px;
+  display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px;
+}
+.pg-brand {
+  flex: 1 1 0; min-width: 0; min-height: 68px; display: flex; align-items: center; gap: 12px;
+  padding: 0; background: none; border: 0; cursor: pointer; text-align: left; color: var(--pt-ink);
+}
+.pg-mark {
+  width: 42px; height: 42px; flex: none; display: grid; place-items: center; overflow: hidden;
+  border-radius: 13px; background: var(--pt-accent); color: var(--pt-on-accent);
+  img { width: 100%; height: 100%; object-fit: cover; background: var(--pt-paper); }
+  .i { width: 23px; height: 23px; stroke-width: 2; }
+}
+.pg-brand-txt { min-width: 0; }
+.pg-brand-t, .pg-brand-s { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-brand-t { font-size: 18px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.pg-brand-s { font-size: 14px; font-weight: 600; line-height: 1.25; color: var(--pt-ink-3); }
+// A long specialty wraps to a second line rather than ending in an ellipsis.
+.pg-brand-s { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+
+.pg-hdr-cta { flex: none; display: flex; align-items: center; gap: 10px; }
+.pg-hdr-tel {
+  display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 10px 14px;
+  border-radius: var(--pt-pill); background: var(--pt-tint-2); color: var(--pt-accent-ink);
+  font-size: 16px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.pg-hdr-tel:hover { background: var(--pt-tint-3); }
+.pg-hdr-book { min-height: 46px; padding: 10px 20px; }
+.pg-sm { display: none; }
+
+// Below 1240px the nav is its own row of chips. It scrolls sideways when the
+// chips outrun the screen, and the faded edges are what say so — a hard cut
+// mid-word read as a broken layout, not as "there is more".
+.pg-nav {
+  order: 3; flex: 1 0 100%; display: flex; gap: 8px; margin: 0 -20px; padding: 2px 20px 10px;
+  overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-padding-inline: 20px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 36px), transparent);
+  &::-webkit-scrollbar { display: none; }
+  button {
+    flex: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--pt-line-2); border-radius: var(--pt-pill);
+    background: var(--pt-paper); cursor: pointer; white-space: nowrap; font-size: 16px; font-weight: 600; color: var(--pt-ink-2);
+  }
+  button:hover { border-color: var(--pt-accent); color: var(--pt-ink); }
+  button[aria-current] { border-color: var(--pt-accent); background: var(--pt-accent-soft); color: var(--pt-accent-ink); font-weight: 700; }
+  // a trailing spacer so the last chip can scroll clear of the fade
+  &::after { content: ""; flex: none; width: 16px; }
+}
+@media (min-width: 700px) and (max-width: 1239px) { .pg-nav { justify-content: safe center; } }
+// Inline only where every link is guaranteed to fit beside the brand and the
+// two actions. Between 1100 and 1240 it used to be squeezed and clipped.
+@media (min-width: 1240px) {
+  .pg-hdr-in { flex-wrap: nowrap; }
+  .pg-brand { flex: 0 1 auto; max-width: 360px; }
+  .pg-nav {
+    order: 0; flex: 1 1 auto; gap: 2px; justify-content: center; margin: 0; padding: 0; overflow: visible;
+    -webkit-mask-image: none; mask-image: none;
+    &::after { display: none; }
+    button { padding: 0 12px; border-color: transparent; background: none; }
+    button:hover { background: var(--pt-tint-2); border-color: transparent; }
+    button[aria-current] { border-color: transparent; }
+  }
+  // margin-left: with no menu (a page with a single section) the actions
+  // would otherwise sit against the brand instead of the right edge
+  .pg-hdr-cta { order: 1; margin-left: auto; }
+  section[id], #top { scroll-margin-top: 84px; }
+}
+// Inline, the phone is an icon button: the digits cost the brand the width it
+// needs, and the number is printed in the hero, Visit us and the footer.
+@media (min-width: 1240px) {
+  .pg-hdr-tel span { display: none; }
+  .pg-hdr-tel { min-width: 46px; padding: 10px; justify-content: center; }
+}
+@media (max-width: 760px) {
+  .pg-lg { display: none; }
+  .pg-sm { display: inline; }
+  .pg-hdr-book { padding: 10px 18px; }
+}
+// On phones the bottom bar already carries Call, so the header keeps only the
+// brand and Book — which is what stops the clinic name being squeezed out.
+@media (max-width: 620px) {
+  // Nothing is left in the actions slot at this width (Call and Book are in
+  // the bottom bar), so the brand takes the row to itself — with a zero-width
+  // slot beside it the menu would otherwise slide up onto the same line.
+  .pg-hdr-cta { display: none; }
+  .pg-brand { flex-basis: 100%; }
+  .pg-hdr-in { column-gap: 10px; }
+  .pg-brand { min-height: 60px; gap: 10px; }
+  .pg-brand-t { font-size: 16px; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .pg-brand-s { display: none; }
+}
+
+@media (max-width: 360px) {
+  .pg-brand-t { font-size: 15px; }
+  .pg-mark { width: 38px; height: 38px; }
+  .pg-hdr-book { padding: 10px 14px; }
+}
+
+// ═════════════ HERO ═════════════
+.pg-hero { padding-top: clamp(36px, 5vw, 64px); background: linear-gradient(170deg, var(--pt-tint-2) 0%, var(--pt-tint) 48%, var(--pt-paper) 100%); }
+.pg-hero-grid { display: grid; grid-template-columns: 1.12fr .88fr; gap: clamp(28px, 4vw, 60px); align-items: center; padding-bottom: clamp(20px, 3vw, 36px); }
+.pg-hero h1 { margin-top: 4px; overflow-wrap: anywhere; }
+.pg-hero-spec { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 19px; font-weight: 700; color: var(--pt-accent-ink); }
+.pg-degrees { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+.pg-degrees li {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px;
+  border: 1px solid var(--pt-line-2); border-radius: var(--pt-pill); background: var(--pt-paper); box-shadow: var(--pt-sh-1);
+  font-size: 15px; font-weight: 700; color: var(--pt-ink);
+  .i { color: var(--pt-accent-ink); }
+}
+.pg-hero-bio { max-width: 56ch; margin-top: 18px; font-size: 18px; color: var(--pt-ink-2); }
+.pg-hero-acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.pg-next {
+  display: inline-flex; align-items: center; gap: 12px; margin-top: 22px; padding: 12px 16px;
+  border: 1px solid var(--pt-line); border-left: 4px solid var(--pt-accent); border-radius: var(--pt-r);
+  background: var(--pt-paper); box-shadow: var(--pt-sh-1); font-size: 16px; font-weight: 600; color: var(--pt-ink-2);
+  b { color: var(--pt-ink); font-weight: 800; }
+}
+.pg-next-dot { position: relative; width: 10px; height: 10px; flex: none; border-radius: 50%; background: #1A9B6B; }
+.pg-next-dot::after {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%;
+  border: 2px solid rgba(26, 155, 107, .45); animation: pg-pulse 2.4s ease-out infinite;
+}
+.pg-next-dot.is-off { background: var(--pt-mute); }
+.pg-next-dot.is-off::after { display: none; }
+@keyframes pg-pulse { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+
+.pg-port { position: relative; justify-self: center; width: 100%; max-width: 400px; }
+.pg-port-ring {
+  position: absolute; inset: -18px; z-index: 0; border-radius: 46% 54% 50% 50% / 52% 48% 52% 48%;
+  background: var(--pt-accent-ring);
+}
+.pg-port-frame {
+  position: relative; z-index: 2; aspect-ratio: 4 / 4.5; overflow: hidden;
+  border-radius: var(--pt-r-2xl); background: var(--pt-tint-2); box-shadow: var(--pt-sh-3);
+  img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+}
+.pg-port-fallback {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: linear-gradient(160deg, var(--pt-tint-2), var(--pt-paper)); color: var(--pt-accent); opacity: .55;
+  .i { width: 120px; height: 120px; stroke-width: 1.1; }
+}
+// Pinned to the foot of the frame. It used to sit near the top, which on a
+// phone — where the portrait is the first thing on the page — covered the face.
+.pg-port-badge {
+  position: absolute; z-index: 4; left: 14px; bottom: 14px; display: flex; align-items: center; gap: 10px;
+  max-width: calc(100% - 28px); padding: 10px 14px; border: 1px solid var(--pt-line); border-radius: var(--pt-r);
+  background: var(--pt-paper); box-shadow: var(--pt-sh-2);
+  .i { color: var(--pt-accent-ink); }
+  span { font-size: 14px; font-weight: 800; line-height: 1.25; }
+  small { display: block; font-size: 13.5px; font-weight: 600; color: var(--pt-ink-3); overflow-wrap: anywhere; }
+}
+@media (max-width: 900px) {
+  .pg-hero-grid { grid-template-columns: 1fr; gap: 34px; }
+  // Portrait first on a phone — but only when there is one; an empty frame
+  // would push the doctor's name below the fold for nothing.
+  .pg-port { order: -1; max-width: 300px; }
+  .pg-port:not(:has(img)) { display: none; }
+  .pg-hero-bio { font-size: 17px; }
+}
+
+// ═════════════ TRUST BAND ═════════════
+.pg-trust { padding: clamp(30px, 4vw, 44px) 0 0; background: linear-gradient(135deg, var(--pt-deep), var(--pt-deep-2)); color: var(--pt-on-deep); }
+.pg-trust-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.pg-trust-grid[data-count="3"] { grid-template-columns: repeat(3, 1fr); }
+.pg-trust-grid[data-count="2"] { grid-template-columns: repeat(2, 1fr); }
+.pg-trust-grid[data-count="1"] { grid-template-columns: minmax(0, 420px); }
+.pg-tcard {
+  display: flex; align-items: center; gap: 14px; min-width: 0; padding: 16px 18px;
+  border: 1px solid rgba(255, 255, 255, .2); border-radius: var(--pt-r-lg); background: rgba(255, 255, 255, .1);
+  > span:last-child { min-width: 0; }
+}
+.pg-tcard-disc { width: 50px; height: 50px; flex: none; display: grid; place-items: center; border-radius: 16px; background: rgba(255, 255, 255, .95); color: var(--pt-deep); }
+.pg-tcard-k { display: block; font-size: 13.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--pt-on-deep-3); }
+.pg-tcard-v { display: block; margin-top: 2px; font-size: 17px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.pg-tcard-v small { display: block; font-size: 16px; font-weight: 600; color: var(--pt-on-deep-2); }
+.pg-live {
+  display: flex; align-items: flex-start; gap: 12px; margin-top: 16px;
+  font-size: 16px; color: var(--pt-on-deep-2);
+  b { color: var(--pt-on-deep); }
+  .pg-next-dot { margin-top: 8px; }
+  .i { margin-top: 3px; }
+}
+@media (max-width: 980px) { .pg-trust-grid:not([data-count="1"]) { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .pg-trust-grid:not([data-count="1"]) { grid-template-columns: 1fr; } }
+
+// ═════════════ ABOUT ═════════════
+.pg-about { display: grid; grid-template-columns: .95fr 1.05fr; gap: clamp(28px, 4vw, 56px); align-items: start; }
+.pg-about.is-single { grid-template-columns: minmax(0, 760px); }
+.pg-about-card { padding: clamp(22px, 2.6vw, 34px); border: 1px solid var(--pt-line); border-radius: var(--pt-r-xl); background: var(--pt-paper); box-shadow: var(--pt-sh-2); }
+.pg-about-bio { font-size: 19px; line-height: 1.68; color: var(--pt-ink-2); white-space: pre-line; }
+.pg-facts { display: grid; gap: 12px; }
+.pg-fact {
+  display: flex; align-items: flex-start; gap: 15px; padding: 16px 18px;
+  border: 1px solid var(--pt-line); border-radius: var(--pt-r-lg); background: var(--pt-paper); box-shadow: var(--pt-sh-1);
+  > span:last-child { min-width: 0; }
+}
+.pg-fact-t { display: block; font-size: 17px; font-weight: 800; }
+.pg-fact-d { display: block; font-size: 16px; color: var(--pt-ink-2); }
+@media (max-width: 900px) { .pg-about { grid-template-columns: 1fr; } }
+
+// ═════════════ SERVICES ═════════════
+.pg-svc { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(18px, 2.2vw, 26px); }
+.pg-svc-card {
+  display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--pt-line);
+  border-radius: var(--pt-r-xl); background: var(--pt-paper); box-shadow: var(--pt-sh-2);
+  transition: transform .22s, box-shadow .22s;
+}
+.pg-svc-card:hover { transform: translateY(-3px); box-shadow: var(--pt-sh-3); }
+.pg-svc-media {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: linear-gradient(150deg, var(--pt-tint-2), var(--pt-tint));
+  img { width: 100%; height: 100%; object-fit: cover; }
+  // No photo is the normal case today, so the glyph tile is shorter than a photo.
+  &.is-broken { aspect-ratio: auto; height: 132px; }
+}
+.pg-svc-ph { position: absolute; inset: 0; display: none; place-items: center; color: var(--pt-accent); opacity: .5; .i { width: 60px; height: 60px; stroke-width: 1.3; } }
+.pg-svc-media.is-broken .pg-svc-ph { display: grid; }
+.pg-svc-price {
+  position: absolute; right: 12px; bottom: 12px; z-index: 2; padding: 8px 15px; border-radius: var(--pt-pill);
+  background: var(--pt-paper); box-shadow: var(--pt-sh-2); font-size: 17px; font-weight: 800; color: var(--pt-ink);
+}
+.pg-svc-body { flex: 1; display: flex; flex-direction: column; gap: 9px; padding: 20px 22px 22px; }
+.pg-svc-body p { font-size: 16.5px; color: var(--pt-ink-2); }
+.pg-svc-foot { margin-top: auto; padding-top: 12px; }
+.pg-svc-book {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px;
+  border: 1px solid transparent; border-radius: var(--pt-pill); background: var(--pt-tint-2); cursor: pointer;
+  font-size: 16px; font-weight: 700; color: var(--pt-accent-ink);
+}
+.pg-svc-book:hover { background: var(--pt-accent); color: var(--pt-on-accent); }
+@media (max-width: 820px) { .pg-svc { grid-template-columns: 1fr; } }
+
+// ═════════════ CONDITIONS — label only ═════════════
+// Compact horizontal cells: with no description line a tall card reads as
+// half-empty, and this section must look finished with nothing but labels.
+.pg-treats { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 1.6vw, 18px); }
+.pg-treat {
+  display: flex; align-items: center; gap: 16px; min-width: 0; padding: 16px 18px;
+  border: 1px solid var(--pt-line-2); border-radius: var(--pt-r-lg); background: var(--pt-paper); box-shadow: var(--pt-sh-1);
+  h3 { min-width: 0; font-size: 17.5px; font-weight: 700; line-height: 1.3; letter-spacing: 0; overflow-wrap: anywhere; }
+}
+.pg-treat-ring {
+  width: 52px; height: 52px; flex: none; display: grid; place-items: center; border-radius: 50%;
+  background: var(--pt-accent-soft); color: var(--pt-accent-ink); box-shadow: 0 0 0 6px var(--pt-accent-ring);
+}
+.pg-consult {
+  margin-top: clamp(28px, 3.4vw, 44px); padding: clamp(20px, 2.4vw, 30px);
+  border: 1px solid var(--pt-line); border-radius: var(--pt-r-xl); background: var(--pt-tint);
+  ul { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 24px; margin-top: 16px; }
+  li { display: flex; align-items: flex-start; gap: 10px; color: var(--pt-ink-2); }
+  .i { margin-top: 4px; color: var(--pt-accent-ink); }
+}
+@media (max-width: 900px) { .pg-treats { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .pg-treats, .pg-consult ul { grid-template-columns: 1fr; } }
+
+// ═════════════ THE CLINIC ═════════════
+.pg-fac { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.pg-fac-item {
+  display: flex; flex-direction: column; gap: 13px; padding: 20px;
+  border: 1px solid var(--pt-line); border-radius: var(--pt-r-lg); background: var(--pt-paper); box-shadow: var(--pt-sh-1);
+}
+.pg-fac-t { font-size: 16.5px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.pg-ins {
+  margin-top: 26px;
+  h3 { font-size: 18px; }
+  ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  li { padding: 8px 14px; border: 1px solid var(--pt-line-2); border-radius: var(--pt-pill); background: var(--pt-paper); font-size: 16px; font-weight: 600; }
+}
+.pg-gal { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; }
+.pg-fac + .pg-gal, .pg-ins + .pg-gal { margin-top: clamp(26px, 3vw, 40px); }
+.pg-gal-fig {
+  position: relative; min-height: 230px; overflow: hidden; border-radius: var(--pt-r-xl); background: var(--pt-tint-2); box-shadow: var(--pt-sh-2);
+  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+}
+.pg-gal-fig:first-child { grid-row: span 2; }
+.pg-gal[data-count="1"] { grid-template-columns: minmax(0, 760px); }
+.pg-gal[data-count="2"] { grid-template-columns: 1fr 1fr; }
+.pg-gal[data-count="1"] .pg-gal-fig, .pg-gal[data-count="2"] .pg-gal-fig { grid-row: auto; min-height: 300px; }
+@media (max-width: 980px) { .pg-fac { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 820px) {
+  .pg-gal:not([data-count="1"]) { grid-template-columns: repeat(2, 1fr); }
+  .pg-gal:not([data-count="1"]):not([data-count="2"]) .pg-gal-fig:first-child { grid-row: auto; grid-column: span 2; }
+}
+@media (max-width: 520px) {
+  .pg-fac { grid-template-columns: 1fr; }
+  .pg-fac-item { flex-direction: row; align-items: center; padding: 14px 16px; }
+  .pg-gal:not([data-count="1"]) { grid-template-columns: 1fr; }
+  .pg-gal .pg-gal-fig, .pg-gal:not([data-count="1"]):not([data-count="2"]) .pg-gal-fig:first-child { grid-column: auto; min-height: 210px; }
+}
+
+// ═════════════ REVIEWS / FAQ ═════════════
+.pg-rating {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+  .i { color: var(--pt-amber); fill: currentColor; }
+  b { color: var(--pt-ink); }
+  a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; }
+}
+.pg-quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.pg-quote {
+  display: flex; flex-direction: column; gap: 14px; padding: 22px;
+  border: 1px solid var(--pt-line); border-radius: var(--pt-r-xl); background: var(--pt-paper); box-shadow: var(--pt-sh-1);
+  blockquote { font-size: 17px; color: var(--pt-ink-2); }
+  figcaption { margin-top: auto; font-size: 16px; b { display: block; } span { color: var(--pt-ink-3); } }
+}
+.pg-faq { display: grid; gap: 10px; max-width: 860px; }
+.pg-faq details { border: 1px solid var(--pt-line); border-radius: var(--pt-r-lg); background: var(--pt-paper); box-shadow: var(--pt-sh-1); }
+.pg-faq summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; padding: 14px 18px;
+  cursor: pointer; list-style: none; font-size: 17.5px; font-weight: 700;
+  &::-webkit-details-marker { display: none; }
+  .i { color: var(--pt-accent-ink); transition: transform .2s; }
+}
+.pg-faq details[open] summary .i { transform: rotate(180deg); }
+.pg-faq details p { padding: 0 18px 18px; color: var(--pt-ink-2); white-space: pre-line; }
+
+// ═════════════ CTA BAND ═════════════
+.pg-cta {
+  padding: clamp(48px, 6vw, 76px) 0; background: linear-gradient(120deg, var(--pt-deep), var(--pt-deep-2)); color: var(--pt-on-deep);
+  h2 { max-width: 19ch; color: var(--pt-on-deep); }
+  p { max-width: 46ch; margin-top: 14px; font-size: 18px; color: var(--pt-on-deep-2); }
+  .pg-eyebrow { color: var(--pt-on-deep-3); }
+}
+.pg-cta-grid { display: grid; grid-template-columns: 1.2fr auto; gap: 32px; align-items: center; }
+.pg-cta-acts { display: flex; flex-direction: column; gap: 12px; min-width: 270px; }
+.pg-cta-rings { position: absolute; right: -80px; top: -60px; z-index: 0; opacity: .1; fill: none; stroke: currentColor; stroke-width: 2; }
+.pg-cta .pg-cta-note { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; color: var(--pt-on-deep-3); }
+.pg-btn-on-deep { background: var(--pt-paper); color: var(--pt-deep); }
+.pg-btn-on-deep:hover { background: var(--pt-tint-2); }
+.pg-btn-outline { background: rgba(255, 255, 255, .08); color: var(--pt-on-deep); border-color: rgba(255, 255, 255, .55); }
+.pg-btn-outline:hover { background: rgba(255, 255, 255, .18); }
+.pg-cta :focus-visible, .pg-ftr :focus-visible, .pg-trust :focus-visible { outline-color: #fff; }
+@media (max-width: 880px) { .pg-cta-grid { grid-template-columns: 1fr; } .pg-cta-acts { min-width: 0; } }
+
+// ═════════════ VISIT US ═════════════
+// Kept short on purpose: address, hours as two or three lines, two actions.
+// The map stretches to the panel's height rather than setting one of its own,
+// so the section is only ever as tall as its text.
+.pg-visit { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(16px, 2.4vw, 28px); align-items: stretch; }
+.pg-panel { padding: clamp(18px, 2vw, 24px); border: 1px solid var(--pt-line); border-radius: var(--pt-r-xl); background: var(--pt-paper); box-shadow: var(--pt-sh-2); }
+.pg-addr {
+  display: flex; align-items: flex-start; gap: 14px;
+  > span:last-child { min-width: 0; }
+  b { display: block; font-size: 17.5px; line-height: 1.3; }
+  span span { display: block; font-size: 16px; color: var(--pt-ink-2); overflow-wrap: anywhere; }
+}
+.pg-hrs {
+  display: grid; margin-top: 16px; border: 1px solid var(--pt-line); border-radius: var(--pt-r); overflow: hidden;
+  > div { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; padding: 9px 14px; }
+  > div + div { border-top: 1px solid var(--pt-line); }
+  dt { font-size: 16px; font-weight: 700; color: var(--pt-ink-2); }
+  dt span {
+    margin-left: 8px; padding: 2px 8px; border-radius: var(--pt-pill); background: var(--pt-accent-soft);
+    font-size: 12.5px; font-weight: 800; color: var(--pt-accent-ink); vertical-align: 1px;
+  }
+  dd { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .is-closed dd { color: var(--pt-red); }
+  .is-today { background: var(--pt-tint); }
+}
+.pg-visit-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; .pt-btn { flex: 1 1 160px; min-height: 48px; padding-block: 10px; } }
+.pg-contacts {
+  display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 8px;
+  li { display: flex; align-items: center; gap: 8px; color: var(--pt-ink-2); }
+  a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15.5px; font-weight: 700; overflow-wrap: anywhere; }
+}
+.pg-map {
+  position: relative; min-height: 240px; overflow: hidden; border: 1px solid var(--pt-line);
+  border-radius: var(--pt-r-xl); background: var(--pt-tint-2); box-shadow: var(--pt-sh-2);
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+}
+// the last section before the footer needs less air under it than between sections
+#visit { padding-bottom: clamp(40px, 5vw, 64px); }
+#visit .pg-sec-head { margin-bottom: clamp(18px, 2.4vw, 28px); }
+@media (max-width: 900px) { .pg-visit { grid-template-columns: 1fr; } }
+
+.pg-custom { overflow-wrap: anywhere; :is(img, iframe, table) { max-width: 100%; } }
+
+// ═════════════ FOOTER ═════════════
+.pg-ftr {
+  padding: clamp(44px, 5vw, 64px) 0 0; background: var(--pt-deep); color: var(--pt-on-deep-2); font-size: 16px;
+  a, button { color: var(--pt-on-deep-2); }
+  a:hover, button:hover { color: var(--pt-on-deep); text-decoration: underline; }
+  h3 { margin-bottom: 12px; font-size: 15px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--pt-on-deep); }
+  ul { display: grid; gap: 2px; }
+  li { display: flex; align-items: center; min-height: 44px; }
+  li a, li button { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0; background: none; border: 0; cursor: pointer; text-align: left; }
+  .pg-ftr-text { padding: 8px 0; }
+}
+.pg-ftr-grid { display: grid; grid-template-columns: 1.6fr 1fr 1.2fr; gap: 32px; }
+.pg-ftr-brand { margin-bottom: 10px; font-size: 20px; font-weight: 800; color: var(--pt-on-deep); }
+.pg-ftr-reg {
+  margin-top: 18px; padding: 14px 16px; border: 1px solid rgba(255, 255, 255, .16); border-radius: var(--pt-r); background: rgba(255, 255, 255, .08);
+  b { display: block; color: var(--pt-on-deep); }
+}
+// One line of disclaimer on the left, the Svasthix credit as a visible badge on
+// the right — it was a grey afterthought under a five-line paragraph.
+.pg-ftr-base {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px;
+  margin-top: 34px; padding: 18px 0 22px; border-top: 1px solid rgba(255, 255, 255, .16);
+}
+.pg-ftr-dis { flex: 1 1 320px; max-width: 62ch; font-size: 14.5px; line-height: 1.5; color: var(--pt-on-deep-3); }
+.pg-ftr .pg-ftr-by {
+  flex: none; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px 6px 16px;
+  border: 1px solid rgba(255, 255, 255, .22); border-radius: var(--pt-pill); background: rgba(255, 255, 255, .08);
+  font-size: 14.5px; color: var(--pt-on-deep-2); text-decoration: none;
+  b {
+    display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px 6px 10px; border-radius: var(--pt-pill);
+    background: var(--pt-paper); color: var(--pt-deep); font-size: 16px; font-weight: 800; letter-spacing: -.01em;
+  }
+  b .i { width: 19px; height: 19px; stroke-width: 2.2; color: #0E6E6E; }
+  &:hover { border-color: rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .14); text-decoration: none; }
+}
+@media (max-width: 900px) { .pg-ftr-grid { grid-template-columns: 1fr 1fr; } .pg-ftr-grid > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 520px) { .pg-ftr-grid { grid-template-columns: 1fr; } }
+
+// ═════════════ MOBILE BOTTOM BAR ═════════════
+// Two icon buttons and one wide Book button. Three labelled buttons crowded a
+// phone and gave "Book" — the point of the bar — a third of the width.
+.pg-mbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 55; display: none; gap: 8px;
+  padding: 7px 12px calc(7px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--pt-line); background: rgba(255, 255, 255, .97); backdrop-filter: blur(10px);
+  box-shadow: 0 -2px 18px color-mix(in srgb, var(--pt-deep) 10%, transparent);
+}
+.pg-mbar-ic {
+  flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 13px;
+  background: var(--pt-tint-2); color: var(--pt-accent-ink);
+}
+.pg-mbar-book {
+  flex: 1; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: 13px; background: var(--pt-accent); color: var(--pt-on-accent); cursor: pointer;
+  font-size: 15.5px; font-weight: 700;
+}
+@media (max-width: 860px) {
+  .pg-mbar { display: flex; }
+  // Book lives in the bar at the bottom here; a second one in the header
+  // only took width from the name.
+  .pg-hdr-book { display: none; }
+  .pg-ftr { padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+}
+
+// ═════════════ PHONE TYPE SCALE ═════════════
+// The desktop scale (17px body, 19px lead) read as oversized on a phone and,
+// with the header, menu and action bar all fixed, left little room for the
+// page itself. Phones get a 15px body and tighter chrome; form controls stay
+// at 16px+ (iOS zooms the page on anything smaller). The booking window has
+// its own sizes and is not touched here.
+@media (max-width: 640px) {
+   font-size: 15px; line-height: 1.55; 
+  h1 { font-size: 27px; }
+  h2 { font-size: 21.5px; }
+  h3 { font-size: 16.5px; }
+  .pg-wrap { padding: 0 16px; }
+  .pg-sec { padding: 38px 0; }
+  .pg-eyebrow { margin-bottom: 9px; font-size: 12px; gap: 7px; }
+  .pg-eyebrow::before { width: 18px; }
+  .pg-sec-head { margin-bottom: 20px; }
+  .pg-sec-head > p { margin-top: 10px; font-size: 15px; }
+  .pt-btn { min-height: 46px; padding: 10px 18px; font-size: 15px; gap: 8px; }
+  .pg-disc { width: 42px; height: 42px; border-radius: 13px; }
+
+  // header: one compact brand row, one compact menu row
+  .pg-hdr-in { padding: 0 14px; }
+  .pg-brand { min-height: 50px; gap: 9px; }
+  .pg-brand-t { font-size: 15px; }
+  .pg-mark { width: 34px; height: 34px; border-radius: 10px; .i { width: 19px; height: 19px; } }
+  .pg-hdr-book { min-height: 38px; padding: 7px 14px; font-size: 14.5px; }
+  .pg-nav {
+    gap: 6px; margin: 0 -14px; padding: 0 14px 8px;
+    button { min-height: 32px; padding: 0 12px; font-size: 13.5px; }
+  }
+  section[id], #top { scroll-margin-top: 100px; }
+
+  .pg-hero { padding-top: 22px; }
+  .pg-hero-grid { gap: 22px; }
+  .pg-port { max-width: 250px; }
+  .pg-port-badge { padding: 8px 11px; span { font-size: 13px; } small { font-size: 12.5px; } }
+  .pg-hero-spec { margin-top: 9px; font-size: 15.5px; gap: 8px; .i { width: 20px; height: 20px; } }
+  .pg-degrees { margin-top: 12px; gap: 6px; li { padding: 5px 11px; font-size: 13px; } }
+  .pg-hero-bio { margin-top: 12px; font-size: 15px; }
+  .pg-hero-acts { margin-top: 18px; gap: 9px; }
+  .pg-next { margin-top: 16px; padding: 9px 13px; font-size: 14px; gap: 10px; }
+
+  .pg-trust { padding-top: 24px; }
+  .pg-trust-grid { gap: 9px; }
+  .pg-tcard { padding: 11px 13px; gap: 12px; }
+  .pg-tcard-disc { width: 40px; height: 40px; border-radius: 12px; }
+  .pg-tcard-k { font-size: 11.5px; }
+  .pg-tcard-v { font-size: 15px; }
+  .pg-tcard-v small { font-size: 13.5px; }
+  .pg-live { font-size: 14px; }
+
+  .pg-about-card { padding: 18px; }
+  .pg-about-bio { font-size: 15.5px; line-height: 1.62; }
+  .pg-fact { padding: 12px 14px; gap: 12px; }
+  .pg-fact-t { font-size: 15px; }
+  .pg-fact-d { font-size: 14px; }
+
+  .pg-svc-body { padding: 15px 16px 16px; gap: 6px; p { font-size: 14.5px; } }
+  .pg-svc-media.is-broken { height: 104px; }
+  .pg-svc-price { padding: 6px 12px; font-size: 15px; }
+  .pg-svc-book { min-height: 40px; padding: 8px 14px; font-size: 14.5px; }
+  .pg-treat { padding: 11px 13px; gap: 12px; h3 { font-size: 15px; } }
+  .pg-treat-ring { width: 40px; height: 40px; box-shadow: 0 0 0 4px var(--pt-accent-ring); }
+  .pg-consult { padding: 16px; li { font-size: 14.5px; } }
+  .pg-fac-t { font-size: 14.5px; }
+  .pg-ins li { padding: 6px 12px; font-size: 14px; }
+  .pg-quote { padding: 16px; blockquote { font-size: 15px; } figcaption { font-size: 14.5px; } }
+  .pg-faq summary { min-height: 50px; padding: 11px 14px; font-size: 15px; }
+  .pg-faq details p { padding: 0 14px 14px; }
+
+  .pg-cta { padding: 38px 0; p { margin-top: 10px; font-size: 15px; } .pg-cta-note { font-size: 14px; } }
+  .pg-panel { padding: 14px; }
+  .pg-addr { gap: 12px; b { font-size: 16px; } span span { font-size: 14.5px; } }
+  .pg-hrs { margin-top: 12px; > div { padding: 8px 12px; } dt, dd { font-size: 14.5px; } dt span { font-size: 11.5px; } }
+  .pg-visit-acts { margin-top: 12px; gap: 8px; .pt-btn { flex-basis: 130px; min-height: 44px; } }
+  .pg-contacts a { font-size: 14.5px; min-height: 40px; }
+  .pg-map { min-height: 200px; }
+  .pg-ftr { padding-top: 34px; font-size: 14.5px; h3 { font-size: 13px; } li, li a, li button { min-height: 38px; } }
+  .pg-ftr-brand { font-size: 17px; }
+  .pg-ftr-base { margin-top: 22px; padding: 16px 0 18px; }
+  .pg-ftr-dis { font-size: 13.5px; }
+  .pg-ftr .pg-ftr-by { font-size: 13.5px; b { font-size: 15px; } }
+}
+
+@media (prefers-reduced-motion: reduce) { .pg-svc-card:hover { transform: none; } }
+
+// ═════════════ DESKTOP DENSITY ═════════════
+// Phones keep the large type and controls they were tuned for. On a desktop
+// the same sizes read as zoomed in, so from 1100px: three service cards a row
+// (when there are three or more), tighter section spacing, 17px body copy,
+// smaller section headings and 48px buttons.
+@media (min-width: 1100px) {
+  h2 { font-size: 32px; }
+  .pg-sec { padding: 72px 0; }
+  .pg-sec-head > p, .pg-hero-bio, .pg-about-bio { font-size: 17px; }
+  // 3 a row, except exactly 4 (3 + a lone card): those stay 2 a row.
+  .pg-svc:has(> :nth-child(3)):not(:has(> :nth-child(4):last-child)) { grid-template-columns: repeat(3, 1fr); }
+  .pg-svc-media { aspect-ratio: 2 / 1; }   // shorter photos either way
+  .pt-btn { min-height: 48px; font-size: 16px; }
+}
+}

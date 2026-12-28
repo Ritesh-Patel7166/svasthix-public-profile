@@ -1,0 +1,424 @@
+@use './public-kit' as kit;
+
+.bk-root {
+
+ display: contents; font-family: var(--pt-font); }
+
+.bk {
+  width: min(560px, calc(100vw - 40px));
+  max-width: none;
+  max-height: 90vh;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pt-r-xl);
+  background: var(--pt-paper);
+  color: var(--pt-ink);
+  font-family: var(--pt-font);
+  font-size: 17px;
+  line-height: 1.5;
+  box-shadow: 0 30px 70px rgba(6, 42, 55, .4);
+  box-shadow: 0 30px 70px color-mix(in srgb, var(--pt-deep, #062A37) 40%, transparent);
+  overflow: hidden;
+
+// The booking dialog. Every colour, radius and font here is a --pt-* token
+// inherited from the hosting page (see ../_public-kit.scss) — this file must
+// stay free of literal brand values so one component serves every template.
+//
+// Hard rule from the plan: no step scrolls. Sizes below are tuned so each step
+// fits 90vh on desktop and 92vh as a phone bottom sheet; change them only with
+// the overflow measurement re-run at 390×844.
+
+
+// display only while open — an unconditional `display` would show a closed dialog
+.bk[open] {
+  display: flex;
+  flex-direction: column;
+  animation: bk-in .26s cubic-bezier(.2, .8, .2, 1);
+}
+.bk::backdrop {
+  background: rgba(6, 42, 55, .55);   // older browsers: no color-mix, or ::backdrop not inheriting tokens
+  background: color-mix(in srgb, var(--pt-deep, #062A37) 55%, transparent);
+  backdrop-filter: blur(3px);
+}
+@keyframes bk-in { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+
+// ── header ───────────────────────────────────────────────────────────────
+.bk-hd {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px 12px 20px;
+  background: var(--pt-tint);
+}
+.bk-hdt { flex: 1; min-width: 0; }
+.bk-step { font-size: 13.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--pt-accent-ink); }
+.bk-hd h2 { margin-top: 1px; font-size: 21px; outline: 0; }
+.bk-x {
+  width: 44px; height: 44px; flex: none; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--pt-line-2); border-radius: 50%; background: var(--pt-paper); color: var(--pt-ink-2);
+}
+.bk-x:hover { background: var(--pt-red-bg); color: var(--pt-red); border-color: var(--pt-red-line); }
+
+.bk-bars { display: flex; gap: 5px; padding: 0 20px 10px; background: var(--pt-tint); border-bottom: 1px solid var(--pt-line); }
+.bk-bars i { flex: 1; height: 4px; border-radius: 3px; background: var(--pt-tint-3); transition: background .25s; }
+.bk-bars i.on { background: var(--pt-accent); }
+
+.bk-sum { display: none; flex-wrap: wrap; align-items: center; gap: 7px; padding: 9px 20px; background: var(--pt-tint); border-bottom: 1px solid var(--pt-line); }
+.bk-sum.on { display: flex; }
+.bk-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
+  border: 1px solid var(--pt-line-2); border-radius: var(--pt-pill); background: var(--pt-paper);
+  font-size: 14.5px; font-weight: 700; color: var(--pt-ink);
+}
+.bk-chip .i { width: 15px; height: 15px; color: var(--pt-accent-ink); }
+
+// ── body / footer ────────────────────────────────────────────────────────
+// overflow-y stays `auto` as the safety net for a zoomed browser or a landscape
+// phone; at the supported sizes nothing in here is taller than the body.
+.bk-bd { flex: 1 1 auto; min-height: 0; padding: 16px 20px 14px; overflow-y: auto; overscroll-behavior: contain; }
+.bk-bd > .pt-err:first-child { margin: 0 0 12px; }
+.bk-ft {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--pt-line); background: var(--pt-paper);
+}
+.bk-ft .pt-btn { min-height: 50px; }
+.bk-back {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 48px; padding: 0 10px 0 2px;
+  background: none; border: 0; border-radius: 9px; cursor: pointer;
+  color: var(--pt-accent-ink); font-weight: 700; font-size: 16px;
+}
+.bk-back:hover { background: var(--pt-tint-2); }
+.bk-spacer { flex: 1; }
+.bk-grp { margin-bottom: 14px; }
+.bk-grp:last-child { margin-bottom: 2px; }
+
+// shared "selected" treatment for the choice cards
+%pick {
+  border: 1.5px solid var(--pt-line-2); background: var(--pt-paper); cursor: pointer;
+  transition: border-color .15s, background .15s;
+  &:hover:not(:disabled) { border-color: var(--pt-accent); }
+}
+%picked { border-color: var(--pt-accent); background: var(--pt-accent-soft); box-shadow: inset 0 0 0 1px var(--pt-accent); }
+%tick {
+  content: ""; position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--pt-accent) center / 11px no-repeat;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+
+// ── step 1 ───────────────────────────────────────────────────────────────
+.bk-vts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bk-vt {
+  @extend %pick;
+  position: relative; display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  min-height: 62px; padding: 11px 13px; border-radius: var(--pt-r); text-align: left;
+  b { font-size: 16.5px; font-weight: 800; }
+  span { font-size: 15px; font-weight: 700; color: var(--pt-ink-2); font-variant-numeric: tabular-nums; }
+  &[aria-pressed="true"] { @extend %picked; }
+  &[aria-pressed="true"]::after { @extend %tick; }
+}
+
+.bk-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.bk-day {
+  @extend %pick;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-height: 68px; padding: 7px 0 6px; border-radius: 12px;
+  em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--pt-ink-3); white-space: nowrap; }
+  b { font-size: 19px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  i { font-style: normal; font-size: 13px; font-weight: 700; letter-spacing: -.03em; color: var(--pt-green); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  // unbookable: muted, but still pressable so its reason can be read
+  &.is-off { background: var(--pt-tint); border-color: var(--pt-line); }
+  &.is-off b { color: var(--pt-mute); }
+  &.is-off i { color: var(--pt-amber); }
+  &[aria-pressed="true"] { background: var(--pt-accent); border-color: var(--pt-accent); }
+  &[aria-pressed="true"] :is(em, b, i) { color: var(--pt-on-accent); }
+}
+.bk-today {
+  display: flex; align-items: flex-start; gap: 8px; margin-top: 8px;
+  font-size: 14.5px; line-height: 1.4; color: var(--pt-ink-2);
+  .i { color: var(--pt-amber); margin-top: 1px; }
+}
+
+.bk-pods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.bk-pod {
+  @extend %pick;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 106px;
+  padding: 11px 6px 10px; border-radius: var(--pt-r); text-align: center;
+  .i { width: 26px; height: 26px; color: var(--pt-accent-ink); }
+  b { font-size: 16px; font-weight: 800; line-height: 1.2; }
+  em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--pt-ink-3); font-variant-numeric: tabular-nums; }
+  i {
+    font-style: normal; margin-top: 2px; padding: 2px 8px; border-radius: var(--pt-pill);
+    font-size: 13px; font-weight: 800; color: var(--pt-green); background: var(--pt-green-bg);
+  }
+  &[aria-pressed="true"] { @extend %picked; }
+  &:disabled { background: var(--pt-tint); border-color: var(--pt-line); cursor: not-allowed; }
+  &:disabled .i, &:disabled b { color: var(--pt-mute); }
+  &:disabled i { color: var(--pt-amber); background: var(--pt-amber-bg); }
+}
+.bk-pod--ghost { cursor: default; background: var(--pt-tint); border-color: var(--pt-line); animation: bk-pulse 1.2s ease-in-out infinite alternate; }
+@keyframes bk-pulse { to { opacity: .45; } }
+
+.bk-off {
+  display: flex; gap: 12px; align-items: flex-start; min-height: 106px; padding: 14px 15px;
+  border: 1px solid var(--pt-line); border-left: 4px solid var(--pt-amber); border-radius: var(--pt-r);
+  background: var(--pt-amber-bg);
+  > .i { color: var(--pt-amber); margin-top: 1px; }
+}
+.bk-off-msg { font-size: 16px; font-weight: 700; line-height: 1.4; color: var(--pt-ink); }
+.bk-off-sub { margin-top: 3px; font-size: 15px; color: var(--pt-ink-2); }
+.bk-off-acts { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 6px 0 -4px -8px; }
+.bk-off-acts .pt-lnk:hover { background: rgba(255, 255, 255, .7); }
+
+.bk-stop { display: grid; justify-items: center; gap: 14px; padding: 18px 6px 10px; text-align: center; }
+.bk-stop-disc { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: var(--pt-amber-bg); color: var(--pt-amber); }
+.bk-stop-msg { max-width: 38ch; font-size: 17px; font-weight: 600; color: var(--pt-ink-2); }
+.bk-stop-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+// ── step 2 ───────────────────────────────────────────────────────────────
+.bk-lnk-sm { min-height: 44px; margin: -6px -8px -6px 0; text-transform: none; letter-spacing: 0; white-space: nowrap; }
+// ponytail: a range longer than 20 slots (5-minute appointments) scrolls inside
+// this grid. Paginate the range if a clinic that dense ever books online.
+.bk-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-height: 312px; overflow-y: auto; overscroll-behavior: contain; }
+.bk-slot {
+  @extend %pick;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-height: 56px; padding: 6px 4px; border-radius: 12px;
+  b { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; white-space: nowrap; }
+  em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--pt-ink-3); }
+  &[aria-pressed="true"] { border-color: var(--pt-accent); background: var(--pt-accent); }
+  &[aria-pressed="true"] :is(b, em) { color: var(--pt-on-accent); }
+  &:disabled { background: var(--pt-tint); border-color: var(--pt-line); cursor: not-allowed; }
+  &:disabled b { color: var(--pt-mute); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  &:disabled em { color: var(--pt-amber); }
+}
+
+// ── step 3 ───────────────────────────────────────────────────────────────
+.bk-tel-row { display: flex; gap: 9px; align-items: stretch; }
+.bk-send { padding: 13px 18px; }
+.bk-otp { margin-top: 12px; padding: 14px 15px; border: 1px solid var(--pt-line); border-radius: var(--pt-r-lg); background: var(--pt-tint); }
+.bk-otp-sent {
+  display: flex; align-items: center; gap: 9px; margin-bottom: 11px;
+  font-size: 15.5px; font-weight: 600; color: var(--pt-ink-2);
+  .i { color: var(--pt-green); }
+  b { color: var(--pt-ink); }
+}
+.bk-otp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+.bk-dev { padding: 0 12px; border: 1px dashed var(--pt-amber); background: var(--pt-amber-bg); color: var(--pt-amber); }
+
+// ── step 4 ───────────────────────────────────────────────────────────────
+// ponytail: three rows, then the list scrolls. A mobile with more than five
+// saved patients is rare; add a search box if clinics report otherwise.
+.bk-profs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 198px; padding: 1px; overflow-y: auto; overscroll-behavior: contain; }
+.bk-prof {
+  @extend %pick;
+  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0;
+  min-height: 60px; padding: 9px 11px; border-radius: var(--pt-r); text-align: left;
+  &[aria-pressed="true"] { @extend %picked; }
+  &[aria-pressed="true"]::after { @extend %tick; top: 7px; right: 7px; }
+}
+.bk-prof-av {
+  width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%;
+  background: var(--pt-tint-2); color: var(--pt-accent-ink); font-weight: 800; font-size: 14px;
+  .i { width: 19px; height: 19px; }
+}
+.bk-prof-txt {
+  min-width: 0; padding-right: 14px;
+  b, span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  b { font-size: 16px; font-weight: 800; }
+  span { font-size: 14.5px; font-weight: 600; color: var(--pt-ink-2); }
+}
+.bk-new { margin-top: 10px; }
+.bk-new .pt-lbl { margin-bottom: 6px; }
+.bk-new .pt-fld { min-height: 50px; padding: 12px 14px; }
+.bk-new .bk-grp { margin-bottom: 8px; }
+.bk-row2 { display: grid; grid-template-columns: 1fr 110px; gap: 8px; }
+.bk-reveal {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 10px; padding: 0 12px 0 10px;
+  border: 1px dashed var(--pt-line-2); border-radius: var(--pt-pill); background: var(--pt-tint);
+  color: var(--pt-accent-ink); font-weight: 700; font-size: 16px; cursor: pointer;
+  span { font-weight: 600; color: var(--pt-ink-3); }
+  &:hover { background: var(--pt-tint-2); border-color: var(--pt-accent); }
+}
+.bk-reason { margin-top: 10px; }
+.bk-reason textarea { min-height: 58px; }
+.bk-err-link { display: inline-block; margin-left: 4px; color: var(--pt-red); text-decoration: underline; }
+
+// ── done ─────────────────────────────────────────────────────────────────
+.bk-done-top {
+  display: flex; align-items: center; gap: 13px; padding: 9px 12px;
+  border: 1px solid var(--pt-line); border-radius: var(--pt-r-lg); background: var(--pt-tint);
+}
+.bk-token {
+  width: 66px; height: 66px; flex: none; display: grid; place-content: center; justify-items: center; line-height: 1;
+  border-radius: 50%; background: var(--pt-accent); color: var(--pt-on-accent);
+  box-shadow: 0 0 0 5px var(--pt-accent-ring);
+  em { font-style: normal; font-size: 13px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
+  b { font-size: 24px; font-weight: 800; margin-top: 1px; font-variant-numeric: tabular-nums; }
+}
+.bk-ref {
+  min-width: 0;
+  em { display: block; font-style: normal; font-size: 13px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--pt-ink-3); }
+  > b { display: block; font-size: 19px; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+}
+.bk-badge {
+  display: inline-flex; align-items: center; gap: 7px; margin-top: 4px; padding: 4px 11px;
+  border-radius: var(--pt-pill); font-size: 14.5px; font-weight: 800;
+  background: var(--pt-green-bg); color: var(--pt-green);
+  &.is-pending { background: var(--pt-amber-bg); color: var(--pt-amber); }
+}
+.bk-done-msg { margin-top: 9px; font-size: 15.5px; line-height: 1.4; color: var(--pt-ink-2); }
+.bk-recap {
+  display: grid; grid-template-columns: 1fr 1fr; margin-top: 10px; overflow: hidden;
+  border: 1px solid var(--pt-line); border-radius: var(--pt-r-lg);
+  > div { min-width: 0; padding: 7px 12px; border-bottom: 1px solid var(--pt-line); }
+  > div:nth-child(odd) { border-right: 1px solid var(--pt-line); }
+  > .bk-full { grid-column: span 2; border-right: 0; border-bottom: 0; }
+  dt { font-size: 13px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--pt-ink-3); }
+  dd { margin-top: 1px; font-size: 16px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  dd small { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.35; color: var(--pt-ink-2); }
+}
+.bk-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 10px; }
+.bk-act {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 8px;
+  border: 1.5px solid var(--pt-line-2); border-radius: 12px; background: var(--pt-paper); cursor: pointer;
+  color: var(--pt-accent-ink); font-weight: 700; font-size: 16px; text-decoration: none;
+  &:hover { background: var(--pt-tint); border-color: var(--pt-accent); }
+}
+.bk-act--wa { background: var(--pt-tint-2); }
+.bk-act--pri { background: var(--pt-accent); border-color: var(--pt-accent); color: var(--pt-on-accent); }
+.bk-act--pri:hover { background: var(--pt-accent-d); }
+.bk-done-foot {
+  margin-top: 6px; text-align: center; font-size: 15px; color: var(--pt-ink-2);
+  a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; font-weight: 700; text-decoration: underline; }
+}
+
+// ── phone: bottom sheet ──────────────────────────────────────────────────
+@media (max-width: 640px) {
+  // Anchored to the VISIBLE viewport, not the layout one. On a phone the two
+  // differ whenever the browser's toolbars or the on-screen keyboard are up:
+  // `bottom: 0` / `92vh` then measure a taller box than the patient can see,
+  // which pushed the time-of-day cards and the Continue button off screen.
+  // --bk-vvh / --bk-vvb are kept current from window.visualViewport by the
+  // component; the fallbacks cover the frame before it has run.
+  .bk {
+    inset: 0 auto auto 0; margin: 0; width: 100vw;
+    max-height: calc(var(--bk-vvh, 100vh) * .92);
+    transform: translateY(calc(var(--bk-vvb, 100vh) - 100%));
+    border-radius: var(--pt-r-xl) var(--pt-r-xl) 0 0;
+  }
+  .bk[open] { animation-name: bk-sheet; }
+  .bk-hd { padding: 12px 12px 10px 18px; }
+  .bk-hd h2 { font-size: 19.5px; }
+  .bk-bd { padding: 14px 16px 12px; }
+  .bk-bars, .bk-sum { padding-left: 16px; padding-right: 16px; }
+  .bk-ft { padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .bk-pod { min-height: 100px; padding: 9px 4px; }
+  .bk-pod b { font-size: 15px; }
+  .bk-slots { grid-template-columns: repeat(3, 1fr); max-height: 376px; }
+  .bk-acts { gap: 6px; margin-top: 8px; }
+  .bk-act { font-size: 15.5px; gap: 7px; padding: 0 5px; }
+  .bk-recap { margin-top: 8px; }
+  .bk-recap > div { padding: 6px 11px; }
+  .bk-recap dd { font-size: 15.5px; }
+}
+// opacity only: `transform` is what positions the sheet
+@keyframes bk-sheet { from { opacity: 0; } }
+
+// ── keyboard up ──────────────────────────────────────────────────────────
+// .is-kbd is set by the component while the on-screen keyboard is showing.
+// Whatever is not needed to type is dropped so the field and the Continue
+// button both stay on screen above the keyboard.
+.bk.is-kbd { max-height: var(--bk-vvh, 100vh); border-radius: var(--pt-r-lg) var(--pt-r-lg) 0 0; }
+.bk.is-kbd .bk-sum, .bk.is-kbd .bk-bars, .bk.is-kbd .bk-step, .bk.is-kbd .pt-note { display: none; }
+.bk.is-kbd .bk-hd { padding-block: 8px; border-bottom: 1px solid var(--pt-line); }
+.bk.is-kbd .bk-bd { padding-block: 10px; }
+.bk.is-kbd .bk-ft { padding-block: 8px; }
+
+// ── narrow phones ────────────────────────────────────────────────────────
+// Seven day cells in one row need about 46px each to hold "29 free" or
+// "Closed" and stay a comfortable tap. Two bands below that:
+//   361–400px  one row still fits if the status shortens to a count or a short
+//              word (the full wording stays in each button's accessible name)
+//   ≤ 360px    not even that fits, so the week wraps to two rows of full-size
+//              cells with the full wording back
+.bk-narrow { display: none; }
+.bk .pt-lbl { flex-wrap: wrap; row-gap: 2px; }
+@media (max-width: 400px) {
+  .bk-hd { padding: 10px 10px 8px 14px; }
+  .bk-hd h2 { font-size: 18px; }
+  .bk-bd { padding: 12px 12px 10px; }
+  .bk-bars, .bk-sum { padding-left: 12px; padding-right: 12px; }
+  .bk-ft { padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .bk-sum { gap: 5px; padding-block: 7px; }
+  .bk-chip { padding: 3px 10px; font-size: 13.5px; }
+  .bk-chip .i { display: none; }
+  .bk-days { gap: 4px; }
+  .bk-pods { gap: 6px; }
+  .bk-pod em { letter-spacing: -.02em; }
+  .bk-tel-row { flex-wrap: wrap; }
+  .bk-send { flex: 1 1 100%; }
+  .bk-otp { padding: 12px; }
+  .pt-fld--otp { letter-spacing: .3em; }
+  .bk-row2 { grid-template-columns: 1fr 88px; }
+  .bk-act { font-size: 15px; }
+  // "Confirm appointment" beside Back is the widest footer there is
+  .bk-ft .pt-btn { min-width: 0; padding-inline: 16px; font-size: 16px; }
+}
+// "29 slots" needs ~52px per cell, so the count-only form covers up to 480px.
+@media (min-width: 361px) and (max-width: 480px) {
+  .bk-wide { display: none; }
+  .bk-narrow { display: inline; }
+  .bk-day em { letter-spacing: -.03em; }
+  .bk-day i { font-size: 14px; letter-spacing: 0; }
+}
+@media (max-width: 360px) {
+  .bk-days { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .bk-day { min-height: 60px; flex-direction: row; flex-wrap: wrap; align-content: center; column-gap: 5px; row-gap: 0; }
+  .bk-day em { font-size: 14px; }
+  .bk-day b { font-size: 17px; }
+  .bk-day i { flex-basis: 100%; text-align: center; }
+}
+@media (max-width: 340px) {
+  .bk-hd h2 { font-size: 16.5px; }
+  .bk-ft .pt-btn .i { display: none; }
+  .bk-pod b { font-size: 14.5px; }
+}
+// A saved patient's name and details wrap instead of ending in an ellipsis.
+.bk-prof-txt span { white-space: normal; }
+.bk-prof-txt b { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.2; }
+
+// ── short screens ────────────────────────────────────────────────────────
+// Step 1 is the tallest step. On a short phone it gets the whole visible
+// height and sheds decoration before it is allowed to scroll.
+@media (max-height: 700px) {
+  .bk-pod { min-height: 92px; }
+  .bk-day { min-height: 62px; }
+  .bk-slots { max-height: 232px; }
+}
+@media (max-height: 680px) and (max-width: 640px) {
+  .bk { max-height: var(--bk-vvh, 100vh); }
+  .bk-grp { margin-bottom: 8px; }
+  .bk-vt { min-height: 50px; padding-block: 6px; }
+  .bk-day { min-height: 54px; }
+  .bk-pod { min-height: 0; padding-block: 6px; }
+  .bk-pod .i { display: none; }
+  // the badge above it already says this
+  .bk-done-msg { display: none; }
+}
+@media (max-height: 600px) and (max-width: 640px) {
+  .bk-sum { display: none !important; }
+  .bk-hd { padding-block: 8px 6px; }
+  .bk-step { display: none; }
+  .bk-ft { padding-block: 8px; }
+  .bk-ft .pt-btn { min-height: 46px; }
+  // Sized with the widest template face (Inter + Lora), not just the default:
+  // a template may only change tokens, so the dialog has to fit all of them.
+  .pt-lbl { margin-bottom: 3px; }
+  .bk-grp { margin-bottom: 5px; }
+  .bk-bd { padding-block: 5px; }
+  .bk-vt { min-height: 46px; padding-block: 4px; }
+  .bk-day { min-height: 50px; }
+  .bk-pod { padding-block: 5px; }
+  .bk-ft { padding-block: 6px; }
+  .bk-bars { display: none; }
+  .bk-hd { border-bottom: 1px solid var(--pt-line); }
+}
+}
